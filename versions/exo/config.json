@@ -1,6 +1,7 @@
 {
   "id": "exo",
   "name": "小鸡韩语",
+  "color": "#8fb0f2",
   "main": "sehun",
   "mascots": {
     "sehun": {"img": "sehun.webp", "color": "#ffd968", "deep": "#8a5b00"},
