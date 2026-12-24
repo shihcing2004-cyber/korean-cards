@@ -50,7 +50,7 @@ const SLOW=.6;
 const I={spk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>',
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5.500 5.500L20 6.500"/></svg>',no:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>'};
 const spk=(t,r=1)=>`<button class="spk" data-say="${esc(t)}" data-rate="${r}" aria-label="听读音">${I.spk}</button>`;
-const mascot=k=>{const m=CFG.mascots[k];return`<button class="m3" aria-label="吉祥物" style="--img:url(m/${m.img})"><span class="sh"></span><span class="b"><img src="m/${m.img}" alt=""><i></i></span></button>`};
+const mascot=k=>{const m=CFG.mascots[k];return`<button class="m3" aria-label="吉祥物" style="--img:url(m/${m.img}?v=${BUILD})"><span class="sh"></span><span class="b"><img src="m/${m.img}?v=${BUILD}" alt=""><i></i></span></button>`};
 const size=(t,max=84,min=26,w=300)=>{const n=[...t].reduce((a,c)=>a+(/[가-힣ㄱ-ㅣ]/.test(c)?1:.5),0);return Math.max(min,Math.min(max,Math.round(w/Math.max(n,1)*(n>9?1.75:1))))};
 const strip=t=>t.replace(/[^가-힣]/g,'');
 const syl=t=>[...strip(t)];

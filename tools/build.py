@@ -112,6 +112,8 @@ def build(v):
     shutil.copy(ROOT/'src/app.css',o/'app.css')
     for f in ('fonts','art'): shutil.copytree(ROOT/'src'/f,o/f,dirs_exist_ok=True)
     h=hashlib.sha1(b''.join((o/f).read_bytes() for f in ('app.hans.js','app.hant.js','app.css'))+b''.join(p.read_bytes() for d in ('m','art','fonts') for p in sorted((o/d).iterdir()))).hexdigest()[:10]
+    # pictures and fonts keep their file names, so the version goes in the address: phones hold on to old copies otherwise
+    (o/'app.css').write_text(re.sub(r'url\(((?:art|fonts)/[^)?]+)\)',rf'url(\1?v={h})',(o/'app.css').read_text()))
     main=cfg['mascots'][cfg['main']]
     for s,d in (('index.html','index.html'),('sw.js','sw.js')):
         (o/d).write_text((ROOT/'src'/s).read_text().replace('{{V}}',h).replace('{{ID}}',cfg['id']).replace('{{NAME}}',hant(cfg['name'])).replace('{{MAIN}}',main['img']).replace('{{COLOR}}',cfg['color']))
