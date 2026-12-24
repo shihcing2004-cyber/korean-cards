@@ -110,12 +110,12 @@ def build(v):
     for lang,fn in (('hans',lambda s:s),('hant',hant)):
         (o/f'app.{lang}.js').write_text('const DATA='+fn(json.dumps(data,ensure_ascii=False,separators=(',',':')))+';\n'+fn(js))
     shutil.copy(ROOT/'src/app.css',o/'app.css')
-    for f in ('fonts',): shutil.copytree(ROOT/'src'/f,o/f,dirs_exist_ok=True)
-    h=hashlib.sha1(b''.join((o/f).read_bytes() for f in ('app.hans.js','app.hant.js','app.css'))).hexdigest()[:10]
+    for f in ('fonts','art'): shutil.copytree(ROOT/'src'/f,o/f,dirs_exist_ok=True)
+    h=hashlib.sha1(b''.join((o/f).read_bytes() for f in ('app.hans.js','app.hant.js','app.css'))+b''.join(p.read_bytes() for d in ('m','art','fonts') for p in sorted((o/d).iterdir()))).hexdigest()[:10]
     main=cfg['mascots'][cfg['main']]
     for s,d in (('index.html','index.html'),('sw.js','sw.js')):
-        (o/d).write_text((ROOT/'src'/s).read_text().replace('{{V}}',h).replace('{{ID}}',cfg['id']).replace('{{NAME}}',hant(cfg['name'])).replace('{{MAIN}}',main['img']).replace('{{COLOR}}',main['color']))
-    (o/'manifest.webmanifest').write_text(json.dumps({'name':hant(cfg['name']),'short_name':hant(cfg['name']),'start_url':'./','scope':'./','id':'./','display':'standalone','background_color':main['color'],'theme_color':main['color'],'icons':[{'src':'icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icon-180.png','sizes':'180x180','type':'image/png'}]},ensure_ascii=False))
+        (o/d).write_text((ROOT/'src'/s).read_text().replace('{{V}}',h).replace('{{ID}}',cfg['id']).replace('{{NAME}}',hant(cfg['name'])).replace('{{MAIN}}',main['img']).replace('{{COLOR}}',cfg['color']))
+    (o/'manifest.webmanifest').write_text(json.dumps({'name':hant(cfg['name']),'short_name':hant(cfg['name']),'start_url':'./','scope':'./','id':'./','display':'standalone','background_color':cfg['color'],'theme_color':cfg['color'],'icons':[{'src':'icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icon-180.png','sizes':'180x180','type':'image/png'}]},ensure_ascii=False))
     return cfg['id']
 if '--texts' not in sys.argv:
     vs=[build(v) for v in sorted((ROOT/'versions').iterdir()) if (v/'config.json').exists()]
