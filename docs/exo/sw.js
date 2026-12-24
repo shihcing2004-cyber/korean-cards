@@ -1,5 +1,5 @@
 // Page shell only. Recordings are cached by the page itself, one by one, when they are first played.
-const V='exo-shell-0bae797e2c';
+const V='exo-shell-c9529113e2';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('exo-shell-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{

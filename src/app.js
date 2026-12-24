@@ -9,7 +9,7 @@ const day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(
 const dnum=s=>{const[a,b,c]=s.split('-').map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)};
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
 const KEY=SITE+':p1',GAPS=[1,1,3,7,15,30];
-const blank=()=>({v:1,first:day(),days:[],cards:{},done:{},levels:{},last:{}});
+const blank=()=>({v:1,first:day(),days:[],cards:{},done:{},levels:{},last:{},quest:{},coin:0,love:0,buddy:'',best:{},skip:0,fx:1,task:{}});
 let S;
 function valid(o){return o&&o.v===1&&Array.isArray(o.days)&&o.cards&&typeof o.cards==='object'&&/^\d{4}-\d\d-\d\d$/.test(o.first)}
 function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(valid(o)){S={...blank(),...o};return}localStorage.setItem(KEY+':broken',raw)}}catch(e){}S=blank()}
@@ -77,17 +77,18 @@ async function effect(ok,who,ms){fxEnd();const n=++fxNo;ms=ms||(ok?1500:1800);fx
 addEventListener('pointerdown',()=>{if(fx.firstChild&&fx.dataset.skip)fxEnd()},true);
 /* ---------- pages ---------- */
 const PAGES=[['home','章节目录'],['kana','40音'],['rule','音变'],['word','单词'],['gram','语法'],['sent','句子'],['fun','兴趣练习'],['match','消消乐'],['review','复习']];
-const app=$('#app');let page='home',guard=CFG.main;
+const app=$('#app');let runNo=0,page='home',guard=CFG.main;
 function theme(k){guard=k;const m=CFG.mascots[k];document.documentElement.style.setProperty('--c',m.color);document.documentElement.style.setProperty('--d',m.deep);document.body.style.background='';$('meta[name=theme-color]').content=m.color}
-function shell(title,mid,n,main,bar){app.innerHTML=`<header class="top"><h1>${title}</h1>${mid||''}${n?`<span class="n">${n}</span>`:''}</header><main class="main">${main}</main><nav class="bar ${bar?'':'one'}">${bar||'<button data-go="home">章节目录</button>'}</nav>`}
-function go(p,arg){stop();stopRec();fxEnd();ses=null;page=p;theme(CFG.pages[p]||CFG.main);checkin();if(location.hash!=='#'+p)history.replaceState(null,'','#'+p);({home,fun,match:tree,review}[p]||(()=>study(p,arg)))(arg)}
+function shell(title,mid,n,main,bar){app.innerHTML=`<header class="top"><h1>${title}</h1>${mid||''}${n?`<span class="n">${n}</span>`:''}</header><main class="main">${main}</main><nav class="bar ${bar?'':'one'}">${bar||'<button data-go="cards">学习卡</button>'}</nav>`}
+function go(p,arg){runNo++;stop();stopRec();fxEnd();ses=null;page=p;theme(CFG.pages[p]||CFG.main);checkin();if(location.hash!=='#'+p)history.replaceState(null,'','#'+p);({home,arcade,pet,cards:cardsHome,fun,match:tree,review}[p]||(()=>study(p,arg)))(arg)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-function home(){const n=dayNo(),nw=open().filter(c=>c.day===n).length,d=due().length;
-  shell(esc(CFG.name),'','',`<div class="home"><div class="check"><span class="tick">今日已打卡</span><span>累计学习 <b>${S.days.length}</b> 天</span></div><div class="stage">${mascot(CFG.main)}</div>
-  <div class="mods">${PAGES.slice(1).map(([k,t])=>`<button data-go="${k}">${t}<small>${k==='review'?`今天 ${d} 张`:k==='fun'?`${inMod('song').length} 句歌词`:k==='match'?`${Object.keys(S.levels).length} 关已过`:(()=>{const a=inMod(k);return`${a.filter(c=>S.cards[c.id]).length}/${a.length}`})()}</small></button>`).join('')}</div>
-  <div class="foot"><p>不要删桌面图标或清浏览器数据，进度会丢。</p>${nw?`<button id="td">今日新卡 ${nw}</button>`:''}<button id="bk">存档</button></div></div>`,'<button id="lang">'+(LANG==='hant'?'简体':'繁體')+'</button><button class="go" id="cont">继续学习</button><button data-go="review">复习</button>');
-  $('#bk').onclick=backup;if(nw)$('#td').onclick=today;$('#lang').onclick=()=>{try{localStorage.setItem(SITE+':lang',LANG==='hant'?'hans':'hant')}catch(e){}location.reload()};
-  $('#cont').onclick=()=>go(['kana','rule','word','gram','sent'].find(m=>chapters(m).some(c=>!isDone(c.id)))||'review')}
+function cardsHome(){const n=dayNo(),nw=open().filter(c=>c.day===n).length;theme(CFG.main);
+  frame('cards',`<div class="lib"><div class="check"><span>学习卡</span><span>累计学习 <b>${S.days.length}</b> 天</span></div>
+  <div class="mods">${PAGES.slice(1,7).map(([k,t])=>`<button data-go="${k}">${t}<small>${k==='fun'?`${inMod('song').length} 句歌词`:(()=>{const a=inMod(k);return`${a.filter(c=>S.cards[c.id]).length}/${a.length}`})()}</small></button>`).join('')}</div>
+  <div class="stage">${mascot(CFG.main)}</div>
+  <div class="foot">${nw?`<button id="td">今日新卡 ${nw}</button>`:''}<button id="bk">存档</button><button id="sf">音效 ${S.fx?'开':'关'}</button><button id="lang">${LANG==='hant'?'简体':'繁體'}</button></div>
+  <p class="tip">不要删桌面图标或清浏览器数据，进度会丢。</p></div>`);
+  $('#bk').onclick=backup;if(nw)$('#td').onclick=today;$('#sf').onclick=()=>{S.fx=S.fx?0:1;save();cardsHome()};$('#lang').onclick=()=>{try{localStorage.setItem(SITE+':lang',LANG==='hant'?'hans':'hant')}catch(e){}location.reload()}}
 /* ---------- study session ---------- */
 let ses=null;
 const isDone=id=>S.done[id]&&inCh(id).every(c=>S.cards[c.id]);
@@ -105,7 +106,7 @@ function draw(dir){const q=ses.list[ses.i],c=q.c,rev=ses.mode==='review';q.o=q.o
   const sel=rev||ses.mod==='today'?'':`<select id="chs" aria-label="章节">${chapters(ses.mod).map(x=>`<option value="${x.id}" ${x.id===ses.ch?'selected':''}>${isDone(x.id)?'✓ ':''}${esc(x.name)}</option>`).join('')}</select>`;
   const last=ses.i===ses.list.length-1;
   shell(rev?'复习':ses.mod==='song'?'歌曲':ses.mod==='today'?'今日新卡':PAGES.find(p=>p[0]===ses.mod)[1],sel,rev?`今天 ${due().length} 张`:`${ses.i+1}/${ses.list.length}`,`<section class="card ${dir>0?'inl':dir<0?'inr':''}"><div class="guard">${mascot(rev?CFG.pages.review:guard)}</div>${q.a==null?front(c,q):back(c,q)}</section>`,
-   `<button id="pv" ${ses.i?'':'disabled'}>上一张</button><button data-go="${ses.mod==='song'?'fun':'home'}">${ses.mod==='song'?'兴趣练习':'目录'}</button><button id="nx" class="${q.a==null?'':'go'}">${last&&q.a!=null&&!rev?'巩固':'下一张'}</button>`);
+   `<button id="pv" ${ses.i?'':'disabled'}>上一张</button><button data-go="${ses.mod==='song'?'fun':'cards'}">${ses.mod==='song'?'兴趣练习':'目录'}</button><button id="nx" class="${q.a==null?'':'go'}">${last&&q.a!=null&&!rev?'巩固':'下一张'}</button>`);
   if(sel)$('#chs').onchange=e=>study(ses.mod,e.target.value);$('#pv').onclick=()=>move(-1);$('#nx').onclick=()=>move(1);swipe($('.card'));
   if(q.a==null){$$('.opts button').forEach((b,i)=>b.onclick=()=>answer(q,i,b));$('.dk').onclick=()=>answer(q,-1)}else wire(c,q)}
 function front(c,q){const long=q.o.some(o=>o.t.length>8);const m=c.mod;
@@ -185,20 +186,20 @@ const SC_A=228,SC_B=155; /* fitted on other speakers saying the same sentence an
 function solid(i){const cs=ses.cards;ses.sol=i;if(i>=cs.length)return finish();const c=cs[i],hand=c.mod==='word'||c.mod==='kana';let shown=false;
   const dr=()=>{shell('巩固','',`${i+1}/${cs.length}`,`<section class="card"><div class="guard">${mascot(guard)}</div><div class="head">${spk(c.say)}<div>${shown?`<p class="ko" style="font-size:${size(c.ko,40,22)}px">${esc(c.ko)}</p><p class="p">${esc(c.mod==='kana'?c.zh+' '+c.r:c.zh)}</p>`:`<p class="p">听读音，写出${c.mod==='kana'?'字母':'中文意思'}</p>`}</div></div>${c.mod==='kana'?'':`<input class="ans" id="an" placeholder="写中文翻译" autocomplete="off" enterkeyhint="done">`}
    ${hand?`<div class="pad"><canvas></canvas></div>`:`<div class="body">${shown?`<div class="ex">${toks(c.ex)}<div class="z">${esc(c.ez)}</div></div>`:''}</div>`}<div class="row">${hand?'<button id="cl">清空重写</button>':''}<button id="sh">${shown?'答案已显示':'显示答案'}</button></div><div class="two"><button class="no">还没记住</button><button class="yes">记住了</button></div></section>`,
-   `<button id="pv" ${i?'':'disabled'}>上一张</button><button data-go="${ses.mod==='song'?'fun':'home'}">${ses.mod==='song'?'兴趣练习':'目录'}</button><button id="nx">下一张</button>`);
+   `<button id="pv" ${i?'':'disabled'}>上一张</button><button data-go="${ses.mod==='song'?'fun':'cards'}">${ses.mod==='song'?'兴趣练习':'目录'}</button><button id="nx">下一张</button>`);
    const p=hand?pad($('.pad'),strip(c.ko)||c.ko,null,$('#cl')):null;p?.trace(shown);$('#sh').onclick=()=>{const v=$('#an')?.value;shown=true;dr();if($('#an'))$('#an').value=v};$('#pv').onclick=()=>solid(i-1);$('#nx').onclick=()=>solid(i+1);
    $('.yes').onclick=()=>{learn(c.id);const r=S.cards[c.id];if(r.t){delete r.t;r.d=plus(1);save()}solid(i+1)};$('.no').onclick=()=>{learn(c.id);grade(c.id,false);solid(i+1)}};dr()}
 function finish(){const{mod,ch}=ses,cs=ch?chapters(mod):[],nx=ch&&cs[cs.findIndex(c=>c.id===ch)+1];if(ch){S.done[ch]=day();save()}effect(true,guard,2200);
-  shell('学完了','','',`<div class="empty"><div class="pic">${mascot(guard)}</div><b>${ch?esc(CH[ch].name):'今日新卡'}</b><p>这些卡明天会出现在复习里。</p></div>`,`<button id="ag">再学一次</button><button data-go="${mod==='song'?'fun':'home'}">${mod==='song'?'兴趣练习':'目录'}</button><button class="go" id="nx" ${nx?'':'disabled'}>下一章</button>`);
+  shell('学完了','','',`<div class="empty"><div class="pic">${mascot(guard)}</div><b>${ch?esc(CH[ch].name):'今日新卡'}</b><p>这些卡明天会出现在复习里。</p></div>`,`<button id="ag">再学一次</button><button data-go="${mod==='song'?'fun':'cards'}">${mod==='song'?'兴趣练习':'目录'}</button><button class="go" id="nx" ${nx?'':'disabled'}>下一章</button>`);
   $('#ag').onclick=()=>ch?study(mod,ch):today();$('#nx').onclick=()=>nx&&study(mod,nx.id)}
 /* ---------- review ---------- */
 function review(){ses=null;const d=ready(),all=due().length;theme(CFG.pages.review);
-  shell('复习','',`今天 ${all} 张`,`<div class="empty"><div class="pic">${mascot(CFG.pages.review)}</div><b>${all?`今天要复习 ${all} 张`:'今天复习完了'}</b><p>${d.length?'先复习，再学新的。':all?'没记住的卡，大约 10 分钟后会再出现。':'学过的卡会在第二天出现，之后隔 1、3、7、15、30 天。'}</p>${d.length?'<button class="go" id="st" style="font-size:20px;min-width:180px">开始复习</button>':''}</div>`);
-  if(d.length)$('#st').onclick=()=>{ses={mode:'review',mod:'review',list:d.map(c=>({c})),i:0};draw()}}
+  frame('review',`<div class="empty"><div class="pic">${mascot(CFG.pages.review)}</div><b>${all?`今天要复习 ${all} 张`:'今天复习完了'}</b><p>${d.length?'先复习，再学新的。':all?'没记住的卡，大约 10 分钟后会再出现。':'学过的卡会在第二天出现，之后隔 1、3、7、15、30 天。'}</p>${d.length?'<button class="go" id="st" style="font-size:20px;min-width:180px">开始复习</button>':''}</div>`);
+  if(d.length)$('#st').onclick=()=>{bump('play');ses={mode:'review',mod:'review',list:d.map(c=>({c})),i:0};draw()}}
 /* ---------- interests ---------- */
 function fun(){shell('兴趣练习','','',`<div class="three">${[['song','歌手歌曲',`${inMod('song').length} 句真实歌词`,'chan'],['anime','动画片','','suho'],['drama','韩剧','','kai']].map(([k,t,s,m])=>`<button data-f="${k}"><span>${t}${s?`<small>${s}</small>`:''}</span><span class="pic">${mascot(CFG.mascots[m]?m:CFG.main).replaceAll('button','span')}</span></button>`).join('')}</div>`);
   $$('[data-f]').forEach(b=>b.onclick=()=>b.dataset.f==='song'?study('song'):clips(b.dataset.f))}
-function clips(k){if(inMod(k).length)return study(k);shell(k==='anime'?'动画片':'韩剧','','',`<div class="empty"><div class="pic">${mascot(guard)}</div><b>片段还在准备</b><p>台词要逐句对过影片才会放进来。</p></div>`,'<button data-go="home">目录</button><button data-go="fun">兴趣练习</button><button disabled>下一张</button>')}
+function clips(k){if(inMod(k).length)return study(k);shell(k==='anime'?'动画片':'韩剧','','',`<div class="empty"><div class="pic">${mascot(guard)}</div><b>片段还在准备</b><p>台词要逐句对过影片才会放进来。</p></div>`,'<button data-go="cards">目录</button><button data-go="fun">兴趣练习</button><button disabled>下一张</button>')}
 /* ---------- matching game ---------- */
 const PER=6,allWords=DATA.cards.filter(c=>c.mod==='word'),names=Object.keys(CFG.mascots);
 const levels=()=>{const ok=new Set(open().map(c=>c.id)),r=[];for(let i=0;i+PER<=allWords.length;i+=PER){const w=allWords.slice(i,i+PER);if(!w.every(c=>ok.has(c.id)))break;r.push(w)}return r};
@@ -208,7 +209,7 @@ function tree(){const L=levels(),now=nowLv(L),gap=96,H=L.length*gap+150,W=Math.m
   let b='';for(let i=0;i<L.length;i++){const y=Y(i)+34;b+=`<path d="M${W/2} ${y+18} Q${(W/2+X(i))/2} ${y+6} ${X(i)} ${Y(i)}" stroke-width="${11-4*i/L.length}"/>`}
   let lf='';for(let i=0;i<L.length*3;i++){const y=H-80-i*gap/3,s=i%2?1:-1,x=W/2+s*(26+(i*37%60));lf+=`<ellipse cx="${x}" cy="${y}" rx="13" ry="7" transform="rotate(${s*-32} ${x} ${y})"/>`}
   shell('消消乐','','',`<div class="tree"><div class="in" style="height:${H}px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="M${W/2-22} ${H} Q${W/2-10} ${H/2} ${W/2-5} 40 L${W/2+5} 40 Q${W/2+10} ${H/2} ${W/2+22} ${H}z" fill="#8a5a3a" stroke="#2b2622" stroke-width="2"/><g fill="none" stroke="#8a5a3a" stroke-linecap="round">${b}</g><g fill="#7fbf57" stroke="#3f6b1e" stroke-width="1.5">${lf}</g></svg>
-   ${L.map((w,i)=>{const s=S.levels[lvId(w)];return`<button class="lv ${i===now&&!s?'now':i>now?'lock':''}" style="left:${X(i)}px;top:${Y(i)}px" data-l="${i}" ${i>now?'disabled':''} aria-label="第${i+1}关">${i+1}${s?`<small>${'★'.repeat(s.st)}</small>`:''}</button>`}).join('')}<div class="gd" style="left:${X(now)>W/2?8:W-78}px;top:${Y(now)-46}px">${mascot(keeper(now))}</div></div></div>`,'<button data-go="home">目录</button><button class="go" id="nw" style="grid-column:span 2">回到当前关</button>');
+   ${L.map((w,i)=>{const s=S.levels[lvId(w)];return`<button class="lv ${i===now&&!s?'now':i>now?'lock':''}" style="left:${X(i)}px;top:${Y(i)}px" data-l="${i}" ${i>now?'disabled':''} aria-label="第${i+1}关">${i+1}${s?`<small>${'★'.repeat(s.st)}</small>`:''}</button>`}).join('')}<div class="gd" style="left:${X(now)>W/2?8:W-78}px;top:${Y(now)-46}px">${mascot(keeper(now))}</div></div></div>`,'<button data-go="cards">目录</button><button class="go" id="nw" style="grid-column:span 2">回到当前关</button>');
   const f=sm=>$('.tree').scrollTo({top:Y(now)-$('.tree').clientHeight/2,behavior:sm?'smooth':'auto'});f();$('#nw').onclick=()=>f(1);$$('.lv').forEach(x=>x.onclick=()=>play(+x.dataset.l))}
 function play(n){const w=levels()[n],T=shuffle(w.flatMap(c=>[{c,k:1},{c,k:0}])),k=keeper(n);theme(k);let sel=null,err=0,left=w.length,t0=Date.now();
   shell(`第 ${n+1} 关`,'','',`<div class="grid">${T.map(t=>`<button class="${t.k?'':'z'}">${esc(t.k?t.c.ko:t.c.zh.replace(/（.*?）/g,m=>m.length>8?'':m))}</button>`).join('')}</div>`,'<button data-go="match">关卡</button><button id="ag" style="grid-column:span 2">重来</button>');$('#ag').onclick=()=>play(n);
@@ -224,9 +225,3 @@ function backup(){const data=JSON.stringify({site:SITE,saved:new Date().toISOStr
   $('#if',d).onclick=()=>$('#fi',d).click();$('#fi',d).onchange=async e=>{if(e.target.files[0])imp(await e.target.files[0].text())};$('#it',d).onclick=()=>imp($('#tx',d).value);
   function imp(t){let o;try{o=JSON.parse(t)}catch(e){return toast('这不是完整的存档')}if(!valid(o.data))return toast('这不是完整的存档');if(o.site!==SITE)return toast('这是另一个版本的存档，不能导入');
     const q=dialog(`<h2>要换成这份存档吗？</h2><p>存档里有 ${o.data.days.length} 天、${Object.keys(o.data.cards).length} 张卡。现在这支手机上的进度（${S.days.length} 天、${Object.keys(S.cards).length} 张卡）会被取代。</p><div class="two"><button data-x>取消</button><button class="go" id="yes">导入</button></div>`);$('#yes',q).onclick=()=>{S={...blank(),...o.data};checkin();save();q.remove();d.remove();go('home');toast('已导入')}}}
-/* ---------- start ---------- */
-document.addEventListener('gesturestart',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(!ses||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const b=e.key==='ArrowRight'?$('#nx'):e.key==='ArrowLeft'?$('#pv'):null;if(b&&!b.disabled)b.click()});
-let shownDay=day();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day()!==shownDay){shownDay=day();checkin();if(page==='home'||page==='review')go(page)}});
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-{const h=location.hash.slice(1);go(PAGES.some(p=>p[0]===h)?h:'home')}

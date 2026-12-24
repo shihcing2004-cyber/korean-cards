@@ -106,7 +106,7 @@ def build(v):
     shutil.copytree(v/'mascots',o/'m',dirs_exist_ok=True)
     for f in ('icon-180.png','icon-512.png'): shutil.copy(v/f,o/f)
     data={'cfg':cfg,'cards':cs,'chs':chs,'rules':rules,'videos':videos}
-    js=(ROOT/'src/app.js').read_text()
+    js=(ROOT/'src/app.js').read_text()+(ROOT/'src/game.js').read_text()
     for lang,fn in (('hans',lambda s:s),('hant',hant)):
         (o/f'app.{lang}.js').write_text('const DATA='+fn(json.dumps(data,ensure_ascii=False,separators=(',',':')))+';\n'+fn(js))
     shutil.copy(ROOT/'src/app.css',o/'app.css')
