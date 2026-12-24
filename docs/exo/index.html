@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>小雞韓語</title>
+<meta name="theme-color" content="#ffd968">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小雞韓語">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css?v=4ef53afcb3">
+</head>
+<body style="background:#ffd968">
+<div id="app"><div class="boot"><img src="m/sehun.webp" alt="" width="150"></div></div>
+<div id="fx" aria-hidden="true"></div>
+<script>
+const SITE='exo',BUILD='4ef53afcb3';
+let LANG;try{LANG=localStorage.getItem(SITE+':lang')}catch(e){}
+if(!LANG)LANG=/TW|HK|MO|Hant/i.test((navigator.languages||[navigator.language]).join())?'hant':'hans';
+document.documentElement.lang=LANG=='hant'?'zh-Hant':'zh-Hans';
+document.write('<script src="app.'+LANG+'.js?v='+BUILD+'"><\/script>');
+</script>
+</body>
+</html>

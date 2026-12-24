@@ -1,0 +1,14 @@
+{
+  "id": "exo",
+  "name": "小鸡韩语",
+  "main": "sehun",
+  "mascots": {
+    "sehun": {"img": "sehun.webp", "color": "#ffd968", "deep": "#8a5b00"},
+    "suho": {"img": "suho.webp", "color": "#b9c6f2", "deep": "#3d4f94"},
+    "chan": {"img": "chan.webp", "color": "#ffb3bd", "deep": "#a5304a"},
+    "do": {"img": "do.webp", "color": "#c5e3a4", "deep": "#3f6b1e"},
+    "kai": {"img": "kai.webp", "color": "#e2c1a6", "deep": "#6b3d26"}
+  },
+  "pages": {"home": "sehun", "kana": "suho", "rule": "chan", "word": "do", "gram": "kai", "sent": "sehun", "fun": "chan", "match": "kai", "review": "suho"},
+  "songs": ["m001", "m002", "m003", "m004", "m005", "m006", "m007", "m008"]
+}

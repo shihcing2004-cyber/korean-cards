@@ -1,0 +1,19 @@
+# 韓語學習卡
+
+手機韓語學習網站。`docs/` 是做好的網站，GitHub Pages 從 `main` 分支的 `/docs` 發布，入口是 `docs/exo/`。
+
+## 內容怎麼改
+- `content/*.txt`：一行一張卡，欄位用 `|` 分開。`@daily` 之後的是每天自動新增的卡。新內容只加在檔案最後。
+- `content/ids.json`：卡片編號，自動產生。不要手改，使用者的進度靠它對應。
+- `content/videos.json`：教學影片。`kana` 用卡片編號、`rule` 用規則名稱對應 `{"bv": "BV…", "p": 第幾集, "t": 秒數}`。
+- 進度存在使用者瀏覽器的 `localStorage`，鍵是 `<版本 id>:p1`。欄位名稱不要改。
+
+## 重新產生
+1. `python3 tools/build.py`：產生網站，並列出缺少的錄音。需要 `opencc-python-reimplemented`。
+2. `python3 tools/tts.py`：只錄缺少的句子，再用語音辨識檢查。聲音固定是 Supertonic 2 的 3 號女聲（MIT 授權），不要換。
+   模型放在 `~/tts/dl`，從 k2-fsa/sherpa-onnx 的 releases 下載。`retake.py` 會重錄辨識不清楚的，`syllables.py` 處理單音節。
+3. 有新字時跑 `python3 tools/fonts.py Gaegu-Bold.ttf LXGWWenKai-Medium.ttf GowunDodum-Regular.ttf`，再跑一次 `build.py`。
+
+## 做新版本
+複製 `versions/exo/` 成 `versions/<新名字>/`，換掉 `config.json` 的 `id`、名字、吉祥物、顏色、歌曲，還有 `mascots/` 和兩個圖示，再跑 `build.py`。
+新版本會在 `docs/<id>/`，進度用自己的 `id` 分開存。

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>{{NAME}}</title>
+<meta name="theme-color" content="{{COLOR}}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{NAME}}">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css?v={{V}}">
+</head>
+<body style="background:{{COLOR}}">
+<div id="app"><div class="boot"><img src="m/{{MAIN}}" alt="" width="150"></div></div>
+<div id="fx" aria-hidden="true"></div>
+<script>
+const SITE='{{ID}}',BUILD='{{V}}';
+let LANG;try{LANG=localStorage.getItem(SITE+':lang')}catch(e){}
+if(!LANG)LANG=/TW|HK|MO|Hant/i.test((navigator.languages||[navigator.language]).join())?'hant':'hans';
+document.documentElement.lang=LANG=='hant'?'zh-Hant':'zh-Hans';
+document.write('<script src="app.'+LANG+'.js?v='+BUILD+'"><\/script>');
+</script>
+</body>
+</html>
